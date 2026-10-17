@@ -230,7 +230,7 @@ Google, Bing, Yandex, Apple, DuckDuckGo, Baidu, Naver and Seznam in the crawler 
 Any agent that reads one of the entry files the installer writes: project skills in `.claude/skills/`, `AGENTS.md` (OpenAI Codex CLI, Amp, Jules, Windsurf and others), Cursor rules, `GEMINI.md` and GitHub Copilot instructions.
 
 **Can I get answers in my language?**
-The prompts are in English. Add a line such as "Answer in Turkish." to the end of a prompt. A Turkish usage guide ships as `GUIDE.tr.md`; see also [Türkçe Rehber](Turkce-Rehber).
+The prompts are in English. Add a line such as "Answer in Turkish." to the end of a prompt. A Turkish usage guide ships as `GUIDE.tr.md`.
 
 **Where are the rules?**
 In [`docs/`](Knowledge-Base). Every rule cites its official source.

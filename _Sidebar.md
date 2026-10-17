@@ -22,7 +22,6 @@
 
 **Project**
 - [Contributing](Contributing)
-- [Türkçe Rehber](Turkce-Rehber)
 
 ---
 

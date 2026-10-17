@@ -99,7 +99,6 @@ The paths combine well. A typical first week: run Path A to see where you stand,
 | [Deployment](Deployment) | Gate deploys and CI jobs with the tools |
 | [Troubleshooting](Troubleshooting) | Fix common errors and read the FAQ |
 | [Contributing](Contributing) | Send a fix, a rule update, a prompt or a new check |
-| [Türkçe Rehber](Turkce-Rehber) | Read the short guide in Turkish |
 
 ---
 

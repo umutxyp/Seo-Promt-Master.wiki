@@ -101,7 +101,6 @@ Every checklist item cites the doc it comes from.
 ## Usage guides in the repository
 
 - [`GUIDE.md`](https://github.com/umutxyp/Seo-Promt-Master/blob/main/GUIDE.md): the full usage guide in English
-- [`GUIDE.tr.md`](https://github.com/umutxyp/Seo-Promt-Master/blob/main/GUIDE.tr.md): the same guide in Turkish (see also [Türkçe Rehber](Turkce-Rehber))
 - [`CHANGELOG.md`](https://github.com/umutxyp/Seo-Promt-Master/blob/main/CHANGELOG.md): what changed in each version
 
 Spotted a rule that has changed? See [Contributing](Contributing): every update needs a source link.
