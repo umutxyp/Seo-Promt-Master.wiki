@@ -35,7 +35,7 @@ A technical search-readiness score from 0 to 100, computed from the findings (th
 1. **Each fetched page starts at 100.** Every P2 on that page costs 6 points and every P3 costs 2.
 2. **A P1 caps the page at 60.** A blocker means the page may not be indexed, so polish elsewhere cannot buy the points back.
 3. **The page scores are averaged.**
-4. **Site-level findings** (robots.txt, sitemap, host, soft-404 probes and so on) are then subtracted from the average: 12 per P1, 5 per P2, 1 per P3.
+4. **Site-level findings** (robots.txt, sitemap, host, soft-404 probes and so on, plus findings on URLs that could not be scored, such as a sitemap URL that redirects or errors) are then subtracted from the average: 12 per P1, 5 per P2, 1 per P3.
 5. The result is rounded and kept between 0 and 100.
 
 Findings in the GEO category never count against the SEO Score.

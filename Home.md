@@ -9,7 +9,7 @@ SEO Prompt Master helps developers and SEO people answer two questions with evid
 1. *What does my site actually return to search engines and AI crawlers right now?*
 2. *What exactly should change in the code, and in what order?*
 
-It does that with four parts that live in one repository:
+It does that with five parts that live in one repository:
 
 | Part | What it is | Where |
 |---|---|---|
@@ -30,7 +30,7 @@ No account, no API key and no dependencies. The audit tool only needs **Node.js 
 - **Scores with their working shown.** Every finding has a severity (P1, P2, P3), a category and a `docs/` rule. The report shows *where the points went*, not just a number.
 - **Honest about its limits.** It does not measure content quality, backlinks or real-user Core Web Vitals, and it says so in every report. A high score means the technical foundation is sound, not that a site will rank.
 - **Current and cited.** The knowledge base was last fully reviewed in October 2026 and is explicit about what changed: INP replaced FID, FAQ rich results are limited to government and health sites, `HowTo` rich results are gone, `rel=next/prev` is unused by Google, and `llms.txt` is not a ranking or citation lever.
-- **Tested.** Both tools run against a healthy and a deliberately broken fixture site on every push, on Node 18, 20 and 22.
+- **Tested.** Both tools run against a healthy and a deliberately broken fixture site on every push to `main` and every pull request, on Node 18, 20 and 22.
 
 ---
 

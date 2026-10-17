@@ -58,7 +58,7 @@ Every request uses a 15-second timeout and the User-Agent `seo-smoke`.
 
 ### Sample output
 
-This is real output from the repository's broken test fixture:
+This is real output from the repository's broken test fixture, run with `SEO_SMOKE_404_PATHS="/ /a"`:
 
 ```text
 seo-smoke → http://127.0.0.1:49620

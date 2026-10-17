@@ -75,7 +75,7 @@ The tool uses only the origin of `--url`. `https://example.com/blog/post` audits
 
 ### "Canonical points elsewhere"
 
-This is a P3 worded as a question. It is correct for a variant page (a filtered list, a print view) and a bug for a page that should rank on its own. If it is intentional, ignore it.
+This is a P3 that asks you to confirm intent. A canonical to another URL is correct for a variant page (a filtered list, a print view) and a bug for a page that should rank on its own. If it is intentional, ignore it.
 
 ### "Missing page answers 200 — a soft 404"
 
@@ -150,9 +150,9 @@ bash ~/seo-prompt-master/install.sh
 
 An entry file (`SKILL.md`, the Cursor rule or the Copilot instructions) already exists, and the installer never overwrites it. To get the new version, delete the file and run the installer again.
 
-### "– AGENTS.md already references SEO Prompt Master, left alone"
+### "– AGENTS.md (…) already references SEO Prompt Master, left alone"
 
-The section was appended on an earlier run. Re-running is safe and does not duplicate it.
+The same message can appear for `GEMINI.md`. The file already mentions SEO Prompt Master, usually because the section was appended on an earlier run. Re-running is safe and does not duplicate it.
 
 ### `bash: install.sh: No such file or directory`
 
@@ -218,7 +218,7 @@ No, and it says so in every report. Use the **Triage thin and low-value pages** 
 No. Both scores measure technical readiness. Backlinks, content quality and competition are out of scope.
 
 **Should I add `llms.txt`?**
-It is not an SEO or GEO lever (`docs/09`, `docs/10`). Having one is not penalized either. The prompt **Should we add llms.txt?** walks through it.
+It is not an SEO or GEO lever (`docs/09`, `docs/10`). Having one does no harm either: the smoke test treats `/llms.txt` as optional, and the audit tool does not score it. The prompt **Should we add llms.txt?** walks through it.
 
 **Does it work on localhost or offline?**
 It works against `http://localhost:3000` or any local address. Host-consolidation checks are skipped for localhost, IP addresses and explicit ports.

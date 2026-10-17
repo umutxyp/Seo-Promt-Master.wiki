@@ -38,7 +38,7 @@ The full rules are in [`CONTRIBUTING.md`](https://github.com/umutxyp/Seo-Promt-M
    ```bash
    npm run prompts:csv
    ```
-5. Open a pull request that describes what changed and links the official source.
+5. Open a pull request that describes what changed and links the official source. Every change is reviewed by the maintainer (`.github/CODEOWNERS` assigns `@umutxyp`).
 
 ---
 
@@ -90,6 +90,8 @@ A finding that is wrong on a real site is a bug worth reporting: several fixes i
 
 ## Reporting a security issue
 
-Do **not** open a public issue with details of a vulnerability. Contact the maintainer privately through [GitHub (@umutxyp)](https://github.com/umutxyp), or use private vulnerability reporting from the repository's **Security** tab if it is available. Include the version, the steps to reproduce and the impact.
+Do **not** open a public issue for a security problem. Report it privately through GitHub: **[Report a vulnerability](https://github.com/umutxyp/Seo-Promt-Master/security/advisories/new)** (the policy is in [`SECURITY.md`](https://github.com/umutxyp/Seo-Promt-Master/blob/main/SECURITY.md)). Include what you found, how to reproduce it and what an attacker could do with it. The fix is published together with a security advisory that credits you, unless you prefer otherwise.
+
+Security fixes are made on the latest version in the `main` branch, so update to it before reporting.
 
 Keep in mind that `--insecure` deliberately turns off TLS certificate checks for a run; reports about that flag doing what it says are not vulnerabilities.

@@ -30,7 +30,7 @@ bash --version
 curl --version
 ```
 
-> **Note:** If Node is older than 18, the auditor cannot make any request and every URL is reported as "no response". Upgrade Node first. See [Troubleshooting](Troubleshooting).
+> **Note:** If Node is older than 18, the auditor cannot work: depending on the version it either fails to start or cannot make any request, so every URL is reported as "no response". Upgrade Node first. See [Troubleshooting](Troubleshooting).
 
 ### Per operating system
 
@@ -44,7 +44,7 @@ curl --version
 
 ## 1. Run with npx (no install)
 
-`package.json` declares the auditor as a command, so `npx` can download the repository and run it in one step. Nothing is added to your project and nothing is left behind.
+`package.json` declares the auditor as a command, so `npx` can download the repository and run it in one step. Nothing is added to your project; npm keeps the download in its own cache.
 
 ```bash
 npx github:umutxyp/Seo-Promt-Master --url https://your-site.com --md seo-report.md
@@ -132,7 +132,7 @@ The same commands are available as npm scripts:
 | `GEMINI.md` | Gemini CLI | Appended, same rule as `AGENTS.md` |
 | `.github/copilot-instructions.md` | GitHub Copilot | Skipped, with a note |
 
-The installer also rewrites paths inside the entry files (for example `tools/seo-audit.mjs` becomes `.seo-prompt-master/tools/seo-audit.mjs`), so the instructions point at files that exist in your project. It marks `seo-smoke.sh` and `seo-audit.mjs` as executable.
+The installer also rewrites paths inside the entry files (for example `tools/seo-audit.mjs` becomes `.seo-prompt-master/tools/seo-audit.mjs`), so the instructions point at files that exist in your project. Files inside `.seo-prompt-master/` itself, such as `START.md` and the phase prompts, are copied unchanged, so their paths are relative to that folder. It marks `seo-smoke.sh` and `seo-audit.mjs` as executable.
 
 A successful run ends like this:
 
@@ -142,6 +142,7 @@ Done. Try it now:
   node .seo-prompt-master/tools/seo-audit.mjs --url https://your-site.example --max 25 --md seo-report.md
 
 Then ask your agent to 'run the SEO audit' — it will find the workflow on its own.
+Single-task prompts: .seo-prompt-master/prompt-library/README.md · Guide: .seo-prompt-master/GUIDE.md
 ```
 
 > **Note:** Do not run `install.sh` inside the SEO Prompt Master folder itself. It stops with: *"You are already in the SEO Prompt Master repository. Run this from the project you want to audit instead."*
@@ -161,7 +162,7 @@ That is your choice. Committing `.seo-prompt-master/` keeps one fixed version of
 
 ## Updating
 
-**npx:** each run fetches the repository from GitHub.
+**npx:** there is nothing to update in your project; npx resolves the repository on GitHub when it runs. To see which version ran, use `npx github:umutxyp/Seo-Promt-Master --version`.
 
 **Clone:**
 
@@ -176,7 +177,7 @@ cd ~/seo-prompt-master && git pull
 cd /path/to/your-project && bash ~/seo-prompt-master/install.sh
 ```
 
-The `.seo-prompt-master/` payload is replaced. Agent entry files you already have are left untouched; to refresh them too, delete them first and run the installer again. Read the [changelog](https://github.com/umutxyp/Seo-Promt-Master/blob/main/CHANGELOG.md) before upgrading across a major version.
+The `.seo-prompt-master/` payload is replaced. Agent entry files you already have are left untouched; to refresh them too, delete them (or, in `AGENTS.md` and `GEMINI.md`, remove the SEO Prompt Master section) and run the installer again. Read the [changelog](https://github.com/umutxyp/Seo-Promt-Master/blob/main/CHANGELOG.md) before upgrading across a major version.
 
 ## Removing it from a project
 

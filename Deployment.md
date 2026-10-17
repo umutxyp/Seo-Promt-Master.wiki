@@ -71,7 +71,7 @@ Start the built site, wait for it, then run both tools against `localhost`. A Gi
 |---|---|---|
 | `P1` *(default)* | Any crawl or index blocker is open | You are starting out; blockers only |
 | `P2` | Any P1 or P2 is open | The site is clean and you want to keep it that way |
-| `never` | Never (exit code is always `0`) | You only want the report, for example on a schedule or in a dashboard |
+| `never` | Never because of findings (exit code `0`) | You only want the report, for example on a schedule or in a dashboard |
 
 ### Feeding a dashboard
 

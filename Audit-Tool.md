@@ -4,7 +4,7 @@
 
 - Zero dependencies, one file, Node.js 18+.
 - Works against production, staging or a local build.
-- Exits with code `1` when a serious finding is open, so it can gate a deploy.
+- Exits with code `1` when a P1 finding is open (or a P2, with `--fail-on P2`), so it can gate a deploy.
 
 ---
 
@@ -45,7 +45,7 @@ All flags and defaults are in [Configuration](Configuration#seo-auditmjs-flags).
 4. **Sampling:** up to `--max` pages in total. The homepage comes first, then pages taken *across* the sitemap with a fixed stride rather than from its head. The first N entries of a catalogue are usually one template and would hide every other.
 5. **Each page is audited.** If the homepage redirects to the same site (to a locale, for example), the redirect is followed so the real homepage still gets audited.
 6. **Cross-page checks** run once all pages are in: hreflang reciprocity, duplicate titles and descriptions, and canonical targets.
-7. **Soft-404 probes:** for `/`, every `--404-paths` root and up to six first path segments seen in the crawl, it requests `<root>/seo-audit-nonexistent-<id>` and expects anything but `200`.
+7. **Soft-404 probes:** for `/`, every `--404-paths` root and up to six first path segments seen in the crawl, it requests `<root>/seo-audit-nonexistent-<id>` and expects anything but `200`. Redirects are followed, so a redirect to a page that answers `200` also counts as a soft 404.
 8. **Scores** are computed and the report is printed or written.
 
 ---
@@ -168,7 +168,7 @@ Every finding has a severity, a `docs/` rule and a category. **P1** means the pa
 - **Inline SVG `<title>` is ignored**, so an icon cannot pose as the page title.
 - **`data-src` is not mistaken for `src`**: a lazy-loader placeholder is not the image.
 - **Images sized by CSS are not flagged.** Classes like `size-full`, `w-full`, `h-full`, `inset-0`, `aspect-*`, `object-cover`/`object-contain`, or inline `width`/`height`/`aspect-ratio` styles count as a reserved box.
-- **Very short subjects are not judged.** If a page's heading has fewer than four meaningful characters (after removing marks, punctuation and symbols), the rendering check skips it instead of guessing.
+- **Very short subjects are not judged.** If a page's subject (its `<h1>`, or its title when there is no `<h1>`) has fewer than four meaningful characters (after removing marks, punctuation and symbols), the rendering check skips it instead of guessing.
 - **`noindex` is read the way Google reads it:** from the robots meta, the crawler-specific meta and the `X-Robots-Tag` header, including directives scoped to one crawler (`googlebot: noindex`).
 
 ### Bot protection

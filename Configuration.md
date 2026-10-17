@@ -33,7 +33,7 @@ npx github:umutxyp/Seo-Promt-Master --url <origin> [flags]
 | `--insecure` | off | Accept invalid TLS certificates (for staging servers with a self-signed certificate). Never the default. |
 | `--quiet` | off | Print only the one-line summary. Progress lines and the full Markdown printout are suppressed. |
 | `--version` | — | Print the version (read from the `VERSION` file, or `dev` if it is missing) and exit. |
-| `--help` | — | Print the flag list and exit. |
+| `--help` | — | Print the flag list and exit (code `0`, or `1` when `--url` is missing too). |
 
 ### What gets printed where
 
@@ -142,7 +142,7 @@ These are the files `install.sh` writes. You can edit them in your project like 
 | File | Written in | Purpose |
 |---|---|---|
 | `ROUTES-INVENTORY.md` | Phase 1 | Every route, classified `public-index`, `public-noindex` or `private` |
-| `SEO-AUDIT-PROGRESS.md` | Phases 2–5 | Per-page findings, the backlog, scores and the verification log |
+| `SEO-AUDIT-PROGRESS.md` | Phases 2–5 (Phase 0 may put the stack report at the top) | Per-page findings, the backlog, scores and the verification log |
 | `seo-report.md` (name is up to you) | Phase 0 | The audit tool's report |
 
 The repository's `.gitignore` lists `seo-report.md` and `seo-report.json`, so reports created inside a clone are not committed by accident.
