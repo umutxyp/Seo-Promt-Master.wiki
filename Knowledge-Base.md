@@ -101,6 +101,6 @@ Every checklist item cites the doc it comes from.
 ## Usage guides in the repository
 
 - [`GUIDE.md`](https://github.com/umutxyp/Seo-Promt-Master/blob/main/GUIDE.md): the full usage guide in English
-- [`CHANGELOG.md`](https://github.com/umutxyp/Seo-Promt-Master/blob/main/CHANGELOG.md): what changed in each version
+- [`CHANGELOG.md`](https://github.com/umutxyp/Seo-Promt-Master/blob/main/CHANGELOG.md): what changed in each version, and under `Unreleased`, what has changed since the last release
 
 Spotted a rule that has changed? See [Contributing](Contributing): every update needs a source link.

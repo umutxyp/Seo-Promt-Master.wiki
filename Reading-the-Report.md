@@ -18,6 +18,8 @@ https://example.com — SEO Score 99/100 · GEO Score 100/100  ·  P1 0  P2 0  P
 
 Origin, both scores, the number of open findings per severity, pages fetched, URLs found in the sitemap, and run time. It is always printed, even with `--quiet`.
 
+> **Note:** If TLS certificates were not verified in the run (`--insecure`, or `NODE_TLS_REJECT_UNAUTHORIZED=0` in the environment), the Markdown report's header line ends with **TLS certificates were not verified** and the JSON report has `"tlsVerified": false`. The summary line does not show it; the warning for it goes to standard error. See [Configuration › TLS certificates](Configuration#tls-certificates).
+
 ## 2. Severities
 
 | Severity | Meaning | What to do |
@@ -106,6 +108,7 @@ The last section lists every page with its status code and title. Pages that ans
 | `tool` | Tool version |
 | `origin` | Audited origin |
 | `generatedAt`, `durationMs` | When it ran and how long it took |
+| `tlsVerified` | `true` when TLS certificates were verified; `false` when the run had checks off (`--insecure`, or `NODE_TLS_REJECT_UNAUTHORIZED=0` in the environment) |
 | `pagesFetched`, `sitemapUrlCount`, `sitemapUrlsVisited` | Coverage numbers |
 | `score` | `total`, `pagesScored`, `pagesCappedByP1`, `sitePenalty`, `breakdown[]` (category, P1, P2, P3, pointsLost) |
 | `geo` | `total`, `rows[]` (category, max, points, basis, heuristic), `capped` |

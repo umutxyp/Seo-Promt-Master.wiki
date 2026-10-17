@@ -59,12 +59,12 @@ The full rules are in [`CONTRIBUTING.md`](https://github.com/umutxyp/Seo-Promt-M
 
 | Test file | Checks |
 |---|---|
-| `tests/tools.test.mjs` | The audit tool passes the healthy fixture clean (no P1/P2, exit `0`, SEO ≥ 95, GEO ≥ 90) and catches every defect on the broken fixture (exit `1`); `--fail-on never` exits `0`; the smoke test reports the healthy site's `noindex` and robots checks as ok, fails the broken site (site-wide `Disallow`, soft 404) and catches a `noindex` meta written content-first |
-| `tests/repo.test.mjs` | Every `docs/NN` citation points at an existing doc; every relative Markdown link resolves; every library prompt has a title, a **Use when:** line and a `text` block; the version matches across `VERSION`, `package.json`, the README badge and `CHANGELOG.md` |
+| `tests/tools.test.mjs` | The audit tool passes the healthy fixture clean (no P1/P2, exit `0`, SEO ≥ 95, GEO ≥ 90) and catches every defect on the broken fixture (exit `1`); `--fail-on never` exits `0`; markup is read the way a browser reads it (end tags such as `</script >`, comments, custom elements such as `<title-bar>`, an unclosed script, character references escaped twice); a self-signed certificate is refused by default, accepted with `NODE_EXTRA_CA_CERTS` while `tlsVerified` stays `true`, and accepted with `--insecure` with `tlsVerified: false`; the smoke test reports the healthy site's `noindex` and robots checks as ok, fails the broken site (site-wide `Disallow`, soft 404) and catches a `noindex` meta written content-first |
+| `tests/repo.test.mjs` | Every `docs/NN` citation points at an existing doc; every relative Markdown link resolves; every library prompt has a title, a **Use when:** line and a `text` block; the version matches across `VERSION`, `package.json`, the README badge and `CHANGELOG.md`; every workflow in `.github/workflows/` has a top-level `permissions:` block |
 
-The fixture sites are served from memory by `tests/fixtures.mjs`, so the tests need no network.
+The fixture sites are served from memory by `tests/fixtures.mjs`, so the tests need no network. The TLS test serves a fixture over HTTPS with a throwaway self-signed certificate made by `openssl` on each run (no key is committed), and is skipped where `openssl` is not installed.
 
-CI (`.github/workflows/test.yml`) runs on Node 18, 20 and 22: `node --check tools/seo-audit.mjs`, `bash -n tools/seo-smoke.sh install.sh`, `npm test`, and `node tools/build-prompts-csv.mjs --check`.
+CI (`.github/workflows/test.yml`) runs on Node 18, 20 and 22, with a token limited to `contents: read`: `node --check tools/seo-audit.mjs`, `bash -n tools/seo-smoke.sh install.sh`, `npm test`, and `node tools/build-prompts-csv.mjs --check`.
 
 ### Releasing a new version
 
@@ -73,7 +73,9 @@ Update all four places together, or the `versions agree` test fails:
 1. `VERSION`
 2. `"version"` in `package.json`
 3. The version badge in `README.md`
-4. A new `## X.Y.Z — YYYY-MM-DD` entry at the top of `CHANGELOG.md`
+4. A new `## X.Y.Z — YYYY-MM-DD` entry in `CHANGELOG.md`
+
+Until then, changes that are not in a release yet are listed under `## Unreleased` at the top of `CHANGELOG.md`. The `versions agree` test looks only for a line starting with `## X.Y.Z ` for the current version, so the `Unreleased` section does not affect it.
 
 ---
 

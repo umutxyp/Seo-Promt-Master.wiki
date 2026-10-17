@@ -37,7 +37,7 @@ The tool could not make any request. Check, in this order:
 1. **Node version:** `node --version` must be 18 or newer. The tool relies on Node's built-in `fetch`.
 2. **Reachability:** can you open the URL from the same machine? Try `curl -I https://your-site.com/robots.txt`.
 3. **Timeout:** slow servers may need more than the default 20 seconds: `--timeout 60000`.
-4. **Certificate:** a staging server with a self-signed certificate needs `--insecure`.
+4. **Certificate:** TLS certificates are verified by default, so a server with a self-signed certificate is refused. For your own staging server, run with `NODE_EXTRA_CA_CERTS=staging-cert.pem` (that server's certificate or its CA), which keeps the checks on. `--insecure` turns them off for the whole run; use it only against a server you control. See [Configuration › TLS certificates](Configuration#tls-certificates).
 
 ### `robots.txt returned 5xx` (P1)
 
@@ -65,9 +65,11 @@ Only part of the sitemap was fetched. Raise `--max` (default `40`) for wider cov
 
 The tool uses only the origin of `--url`. `https://example.com/blog/post` audits `https://example.com`, starting from the homepage and the sitemap. To focus on one section, add it to `--404-paths` for soft-404 probing, or use the **Deep audit of a single page** prompt in the [Prompt Library](Prompt-Library#01--start-here).
 
-### Node prints a TLS warning with `--insecure`
+### "TLS certificates are NOT verified in this run"
 
-`--insecure` sets `NODE_TLS_REJECT_UNAUTHORIZED=0` for the run, and Node may warn about that. It is expected. Do not use `--insecure` against production.
+`--insecure` sets `NODE_TLS_REJECT_UNAUTHORIZED=0`, which turns certificate checks off for every host the run touches, so the tool prints this warning on standard error (even with `--quiet`), and Node may print its own warning about the variable. Both are expected. The report records it too: `"tlsVerified": false` in JSON and **TLS certificates were not verified** in the Markdown header. Do not use `--insecure` against production; prefer `NODE_EXTRA_CA_CERTS`, which keeps the checks on.
+
+If the warning names `NODE_TLS_REJECT_UNAUTHORIZED=0` instead of `--insecure`, you did not pass the flag: the variable is already set in your shell or CI environment. Unset it to get a verified run.
 
 ---
 
@@ -88,6 +90,8 @@ Your framework streams metadata. Browsers and Googlebot hoist it, but a bot that
 ### "The raw HTML does not contain this page's own subject"
 
 The page's heading (or its title, if it has no `<h1>`) is not in the HTML the server sends: the content arrives with JavaScript. Most AI crawlers never run JavaScript. Move the data fetch to the server (SSR/SSG/ISR). If the page *is* server-rendered and simply short, you get a different, milder P3 about word count instead.
+
+Text inside a `<script>`, a `<style>` or an HTML comment never counts, however its end tag is written (`</script >` and `</script data-x="1">` close a script, as in a browser). If the subject is in the HTML but after a `<script>` or `<!--` that is never closed, the tool, like a browser, treats the rest of the document as script or comment. Close it.
 
 ### "robots.txt blocks N script/stylesheet file(s) this page needs"
 
@@ -198,6 +202,14 @@ The version must match in four places: `VERSION`, `package.json`, the README ver
 
 A Markdown file (or `seo-audit.mjs`) cites a `docs/NN` number that does not exist, or links to a file path that does not exist. The test output lists each broken reference.
 
+### `every workflow limits its token permissions explicitly` fails
+
+A `.yml` or `.yaml` file in `.github/workflows/` has no top-level `permissions:` block. Add one that grants only what the job needs; the test workflow uses `contents: read`.
+
+### `TLS certificates are verified unless --insecure is given` is skipped
+
+The test makes a throwaway self-signed certificate with `openssl` on each run and is skipped with "openssl not available" when `openssl` is not installed or cannot make that certificate. Install a current `openssl` to run the test; the other tests do not need it.
+
 ---
 
 ## FAQ
@@ -222,6 +234,9 @@ It is not an SEO or GEO lever (`docs/09`, `docs/10`). Having one does no harm ei
 
 **Does it work on localhost or offline?**
 It works against `http://localhost:3000` or any local address. Host-consolidation checks are skipped for localhost, IP addresses and explicit ports.
+
+**Does it verify TLS certificates?**
+Yes, by default. For your own server with a self-signed certificate, use `NODE_EXTRA_CA_CERTS=<cert.pem>`, which keeps verification on. `--insecure` turns it off for the whole run, and the report then says **TLS certificates were not verified**. See [Configuration › TLS certificates](Configuration#tls-certificates).
 
 **Which search engines does it cover?**
 Google, Bing, Yandex, Apple, DuckDuckGo, Baidu, Naver and Seznam in the crawler matrix, plus 16 AI crawlers. `docs/18` covers how the engines differ.

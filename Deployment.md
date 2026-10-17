@@ -86,10 +86,16 @@ node .seo-prompt-master/tools/seo-audit.mjs --url https://example.com --max 80 -
 ## 4. Against staging
 
 ```bash
-node .seo-prompt-master/tools/seo-audit.mjs --url https://staging.example --insecure --md staging-report.md
+node .seo-prompt-master/tools/seo-audit.mjs --url https://staging.example --md staging-report.md
 ```
 
-`--insecure` accepts a self-signed certificate. Use it for staging only, never as a default.
+TLS certificates are verified by default. If your staging server uses a self-signed certificate, trust that certificate (or its CA) for the run, which keeps the checks on:
+
+```bash
+NODE_EXTRA_CA_CERTS=staging-cert.pem node .seo-prompt-master/tools/seo-audit.mjs --url https://staging.example --md staging-report.md
+```
+
+`--insecure` is the explicit opt-in that turns certificate checks off for the whole run, for every host it touches. Use it only against a server you control, never as a default: the tool then warns on standard error and the report is marked **TLS certificates were not verified** (`"tlsVerified": false` in JSON). See [Configuration › TLS certificates](Configuration#tls-certificates).
 
 If staging is meant to be `noindex`, expect P1 findings for that: the tool reports what crawlers would see. Run the gating audit against a production-like build instead (step 3).
 
@@ -120,3 +126,5 @@ For reference, the project's own workflow (`.github/workflows/test.yml`) runs on
 - name: prompt-library CSV is up to date
   run: node tools/build-prompts-csv.mjs --check
 ```
+
+The job only checks out and tests, so its token needs nothing more than `contents: read`. A repository test fails if any workflow in `.github/workflows/` drops its top-level `permissions:` block.

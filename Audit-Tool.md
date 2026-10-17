@@ -23,7 +23,10 @@ node tools/seo-audit.mjs --url https://example.com --max 80 --md report.md --jso
 # A local build before it ships
 node tools/seo-audit.mjs --url http://localhost:3000 --max 20
 
-# Staging with a self-signed certificate
+# Your own staging server with a self-signed certificate: trust that certificate (checks stay on)
+NODE_EXTRA_CA_CERTS=staging-cert.pem node tools/seo-audit.mjs --url https://staging.example
+
+# ...or turn certificate checks off for the whole run (the report says so)
 node tools/seo-audit.mjs --url https://staging.example --insecure
 
 # Probe your own templates for soft 404s
@@ -34,6 +37,8 @@ node .seo-prompt-master/tools/seo-audit.mjs --url https://example.com --max 25 -
 ```
 
 All flags and defaults are in [Configuration](Configuration#seo-auditmjs-flags).
+
+> **Note:** TLS certificates are verified by default, so a self-signed certificate is refused. `NODE_EXTRA_CA_CERTS` (that server's certificate or its CA) is the way to audit your own staging server with checks still on. `--insecure` turns verification off for every host the run touches, a sitemap or redirect on another host included; the tool then warns on standard error and the report records it. See [Configuration › TLS certificates](Configuration#tls-certificates).
 
 ---
 
@@ -164,6 +169,8 @@ Every finding has a severity, a `docs/` rule and a category. **P1** means the pa
 ## How it reads a page
 
 - **No browser, no JavaScript.** It reads the raw HTML that the server sends, just as most AI crawlers do. That is why it can tell you when a page's content only arrives with JavaScript.
+- **Markup is split the way a browser splits it.** Comments, scripts and styles are removed from the page text, whichever opens first: a commented-out `<script>` is a comment, and `<!--` inside a script is script. An end tag may have whitespace or attributes before its `>` (`</script >` closes a script). The names of these tags (and of `noscript`, `title`, `head` and inline `svg`) end at whitespace, `/` or `>`, as in a browser, so `<title-bar>` is neither the title nor removed, and a `"</script-x>"` string does not close a script. A comment, script or style left open runs to the end of the document.
+- **Character references are decoded once**, numeric ones included: `&amp;lt;` is the text `&lt;`, not `<`.
 - **Metadata is read from the whole document**, not only `<head>`. Frameworks that stream (Next.js 15+ among them) emit `<title>` and canonicals later; the tool still finds them, and reports the streaming itself as a P3 because bots that stop at `</head>` see an untitled page.
 - **Inline SVG `<title>` is ignored**, so an icon cannot pose as the page title.
 - **`data-src` is not mistaken for `src`**: a lazy-loader placeholder is not the image.

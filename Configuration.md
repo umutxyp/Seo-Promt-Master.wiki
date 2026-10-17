@@ -30,7 +30,7 @@ npx github:umutxyp/Seo-Promt-Master --url <origin> [flags]
 | `--404-paths "<a b>"` | *(none)* | Extra template roots to probe for soft 404s, separated by spaces or commas, e.g. `"/blog /products"`. A missing leading `/` is added for you. |
 | `--fail-on <level>` | `P1` | When to exit with code `1`: `P1` (any P1 open), `P2` (any P1 or P2 open) or `never`. Case does not matter. |
 | `--user-agent <ua>` | `Mozilla/5.0 (compatible; seo-audit/<version>; +https://github.com/umutxyp/Seo-Promt-Master)` | Override the User-Agent sent with every request. |
-| `--insecure` | off | Accept invalid TLS certificates (for staging servers with a self-signed certificate). Never the default. |
+| `--insecure` | off | Skip TLS certificate checks for the whole run. Only for your own staging or local server with a self-signed certificate; prefer `NODE_EXTRA_CA_CERTS`, which keeps the checks on. See [TLS certificates](#tls-certificates). |
 | `--quiet` | off | Print only the one-line summary. Progress lines and the full Markdown printout are suppressed. |
 | `--version` | — | Print the version (read from the `VERSION` file, or `dev` if it is missing) and exit. |
 | `--help` | — | Print the flag list and exit (code `0`, or `1` when `--url` is missing too). |
@@ -43,6 +43,7 @@ npx github:umutxyp/Seo-Promt-Master --url <origin> [flags]
 | Not `--quiet` | Progress lines (`seo-audit 2.1.0 → …`, `sitemap: N URLs`, `auditing N pages…`) on standard error |
 | No `--json`, no `--md`, not `--quiet` | The full Markdown report is printed to standard output after the summary |
 | `--json` and/or `--md` | The report is written to those files instead of being printed |
+| Certificate checks off (`--insecure`, or `NODE_TLS_REJECT_UNAUTHORIZED=0` in the environment) | A warning on standard error, also with `--quiet`: `TLS certificates are NOT verified in this run (…) — use it only against a server you control.` |
 
 ### Exit codes
 
@@ -56,7 +57,18 @@ npx github:umutxyp/Seo-Promt-Master --url <origin> [flags]
 
 | Variable | Set when | Effect |
 |---|---|---|
-| `NODE_TLS_REJECT_UNAUTHORIZED=0` | Only when you pass `--insecure` | Node stops verifying TLS certificates for that run. Use it for staging only. |
+| `NODE_TLS_REJECT_UNAUTHORIZED=0` | Only when you pass `--insecure` | Node stops verifying TLS certificates for that whole run, on every host it touches (a sitemap or redirect on another host included). |
+
+### TLS certificates
+
+Certificates are verified by default, so a server with a self-signed certificate is refused and every URL on it shows "no response". To audit your own staging or local server behind one:
+
+| Option | Certificate checks | How |
+|---|---|---|
+| `NODE_EXTRA_CA_CERTS` *(preferred)* | Stay on | `NODE_EXTRA_CA_CERTS=staging-cert.pem node tools/seo-audit.mjs --url https://staging.example`. The file is that server's certificate or its CA, in PEM format. |
+| `--insecure` | Off for the whole run | `node tools/seo-audit.mjs --url https://staging.example --insecure`. Use it only against a server you control. |
+
+Whenever checks are off, whether through `--insecure` or because `NODE_TLS_REJECT_UNAUTHORIZED=0` is already set in your environment, the tool says so: a warning on standard error, `"tlsVerified": false` in the JSON report, and **TLS certificates were not verified** at the end of the Markdown report's header line. An unverified run is never mistaken for a verified one.
 
 ---
 
