@@ -125,6 +125,8 @@ File: [`07-monitoring-and-diagnosis.md`](https://github.com/umutxyp/Seo-Promt-Ma
 | Monthly SEO / GEO report | Stakeholders want a regular status update |
 | Respond to a hacked site | Spam pages appear in the index, or Search Console shows a security issue |
 
+**Diagnose a traffic drop** works through six steps in order: is it real, technical, a manual action, algorithmic, a SERP change, or seasonal. For the algorithmic step it checks whether the date lines up with a core, spam or **Discover** update on Google's Search Status Dashboard (not from memory), refuses to conclude while an update is still rolling out (it waits until the rollout has finished plus one full week), and asks whether Search and Discover fell together or only one of them. The update timeline behind it is in `docs/09`; see [Knowledge Base › Google's ranking updates](Knowledge-Base#googles-ranking-updates).
+
 ## 08 — Framework recipes
 
 File: [`08-framework-recipes.md`](https://github.com/umutxyp/Seo-Promt-Master/blob/main/prompt-library/08-framework-recipes.md)

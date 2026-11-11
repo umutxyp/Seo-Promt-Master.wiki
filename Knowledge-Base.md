@@ -1,6 +1,6 @@
 # Knowledge Base
 
-`docs/01`–`docs/18` is the **source of truth** for SEO Prompt Master. Every finding the audit tool reports and every recommendation the agent workflow makes points to one of these files. The rules are distilled from Google Search Central and web.dev, plus the official documentation of Bing, Yandex, Apple, Brave, DuckDuckGo and the AI crawler operators. The last full review was in **October 2026**.
+`docs/01`–`docs/18` is the **source of truth** for SEO Prompt Master. Every finding the audit tool reports and every recommendation the agent workflow makes points to one of these files. The rules are distilled from Google Search Central and web.dev, plus the official documentation of Bing, Yandex, Apple, Brave, DuckDuckGo and the AI crawler operators. The last full review was in **October 2026**; Google's ranking-update timeline in `docs/09` is tracked through the **November 2026 core update**.
 
 Browse it in the repository: [`docs/README.md`](https://github.com/umutxyp/Seo-Promt-Master/blob/main/docs/README.md).
 
@@ -20,7 +20,7 @@ Browse it in the repository: [`docs/README.md`](https://github.com/umutxyp/Seo-P
 | 06 | [Sitemaps](https://github.com/umutxyp/Seo-Promt-Master/blob/main/docs/06-sitemaps.md) | XML sitemap, sitemap index, size limits, `lastmod` |
 | 07 | [Image SEO](https://github.com/umutxyp/Seo-Promt-Master/blob/main/docs/07-image-seo.md) | Alt text, responsive images, lazy loading, image sitemaps |
 | 08 | [Structured Data](https://github.com/umutxyp/Seo-Promt-Master/blob/main/docs/08-structured-data.md) | JSON-LD, schema.org types, policies, validation |
-| 09 | [2024–2026 Updates](https://github.com/umutxyp/Seo-Promt-Master/blob/main/docs/09-2024-2026-updates.md) | Helpful Content, core updates, AI Overviews, Starter Guide changes |
+| 09 | [2024–2026 Updates](https://github.com/umutxyp/Seo-Promt-Master/blob/main/docs/09-2024-2026-updates.md) | Helpful Content, core and spam update timeline, measuring an update, Discover core updates, AI Overviews, Starter Guide changes |
 | 10 | [AI Crawlers & GEO](https://github.com/umutxyp/Seo-Promt-Master/blob/main/docs/10-ai-crawlers-and-geo.md) | robots.txt directives for AI crawlers (training, AI search, user-triggered), `Content-Signal:`, getting cited by AI answer engines |
 | 11 | [SEO Score & GEO Score](https://github.com/umutxyp/Seo-Promt-Master/blob/main/docs/11-scoring-rubric.md) | The deterministic 0–100 rubric, the P1-caps-the-page rule, the self-recheck requirement |
 | 12 | [Crawling & robots.txt](https://github.com/umutxyp/Seo-Promt-Master/blob/main/docs/12-crawling-and-robots.md) | RFC 9309 semantics, response-code behaviour, Google's crawlers, crawl budget, log analysis |
@@ -52,6 +52,43 @@ Advice that repeats the old version of these is out of date:
 - Google does not support IndexNow; Bing and Yandex do.
 - Bing still obeys `Crawl-delay`.
 - `llms.txt` is not a ranking or citation lever.
+- The helpful content system has been part of Google's core ranking systems since March 2024; it is no longer a separate system. "Hit by HCU" now means "hit by a core update".
+- Since 30 August 2026, manual actions for **site reputation abuse** no longer affect results for searches in the **European Economic Area**. They still apply everywhere else and still appear in Search Console, so a site with EEA and non-EEA audiences must still treat the policy as in force (`docs/14`).
+
+### Google's ranking updates
+
+`docs/09` lists every Google core, spam and Discover update from March 2024 to the **November 2026 core update**, with the rollout durations Google published. Use it to check whether a drop lines up with an update. The authoritative, always-current list is Google's [Search Status Dashboard](https://status.search.google.com/products/rGHU1u87FJnkP6W2GwMi/history): check dates there rather than from memory.
+
+| Update | Started | Rollout |
+|---|---|---|
+| March 2024 core + March 2024 spam | 5 Mar 2024 | 45 days / ~15 days |
+| June 2024 spam | 20 Jun 2024 | ~7 days |
+| August 2024 core | 15 Aug 2024 | ~19 days |
+| November 2024 core | 11 Nov 2024 | ~23.5 days |
+| December 2024 core | 12 Dec 2024 | ~6 days |
+| December 2024 spam | 19 Dec 2024 | ~7 days |
+| March 2025 core | 13 Mar 2025 | ~14 days |
+| June 2025 core | 30 Jun 2025 | ~17 days |
+| August 2025 spam | 26 Aug 2025 | ~26.5 days |
+| December 2025 core | 11 Dec 2025 | ~18 days |
+| **February 2026 Discover core** | 5 Feb 2026 | ~21.7 days (Discover only) |
+| March 2026 spam | 24 Mar 2026 | ~20 hours |
+| March 2026 core | 27 Mar 2026 | ~12 days |
+| May 2026 core | 21 May 2026 | ~12 days |
+| June 2026 spam | 24 Jun 2026 | ~2 days |
+| August 2026 spam | 18 Aug 2026 | ~2.5 days |
+| September 2026 spam | 24 Sep 2026 | ~13.7 days |
+| **November 2026 core** | 10 Nov 2026 | Rolling out; Google says it "may take up to 2 weeks" |
+
+What the knowledge base says about them:
+
+- **Core updates are not penalties.** They are broad recalibrations run several times a year, and a drop is often relative: others improved.
+- **Not every core update is announced.** Google also runs smaller core updates without announcing them, so improvements can register between named updates. Recovery often shows at the next core update (months), but it does not have to wait for it (`docs/09`, `docs/14`).
+- **Spam updates do not name their targets.** Google announces them as normal spam updates and does not say which policies each one targets; press readings of what an update did or did not hit are interpretation, not Google statements (`docs/14`).
+- **Measuring an update:** wait until the rollout is **complete**, then at least **one more full week**, and compare that week with **the week before the rollout began**, not with the rollout period. If the week after falls on a seasonal peak or trough (Black Friday, holidays, a sale), a week-over-week comparison measures the season, not the update: compare year-over-year for the same weeks, or against a control set of pages. Look at which pages and query types moved, not just the site total.
+- **Discover has its own core updates.** The first started on 5 February 2026 (English-language users in the US first). Google's stated goals: more locally relevant content, less sensational content and clickbait, more in-depth, original and timely content from sites with expertise. Discover and Search move independently: a Discover drop with stable Search rankings is diagnosed in the Discover performance report, not the Search one. `verticals/12` (news and media publishers) covers what this means for headlines and lead images.
+
+To diagnose a drop step by step, `docs/15` has the traffic-drop decision tree, and the **Diagnose a traffic drop** prompt in the [Prompt Library](Prompt-Library#07--monitoring--diagnosis) walks an assistant through it.
 
 ### The one-paragraph summary (from `docs/README.md`)
 

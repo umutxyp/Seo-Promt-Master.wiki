@@ -29,7 +29,7 @@ No account, no API key and no dependencies. The audit tool only needs **Node.js 
 - **Not Google-only.** robots.txt is resolved per RFC 9309 for **24 crawlers**: Googlebot, Bingbot, YandexBot, Applebot, DuckDuckBot, Baiduspider, Yeti (Naver), SeznamBot and 16 AI crawlers split into training, AI search and user-triggered. Blocking Bingbot by accident is a P1, because Bing also feeds DuckDuckGo, Yahoo and Copilot.
 - **Scores with their working shown.** Every finding has a severity (P1, P2, P3), a category and a `docs/` rule. The report shows *where the points went*, not just a number.
 - **Honest about its limits.** It does not measure content quality, backlinks or real-user Core Web Vitals, and it says so in every report. A high score means the technical foundation is sound, not that a site will rank.
-- **Current and cited.** The knowledge base was last fully reviewed in October 2026 and is explicit about what changed: INP replaced FID, FAQ rich results are limited to government and health sites, `HowTo` rich results are gone, `rel=next/prev` is unused by Google, and `llms.txt` is not a ranking or citation lever.
+- **Current and cited.** The knowledge base was last fully reviewed in October 2026, its Google ranking-update timeline is tracked through the November 2026 core update, and it is explicit about what changed: INP replaced FID, FAQ rich results are limited to government and health sites, `HowTo` rich results are gone, `rel=next/prev` is unused by Google, and `llms.txt` is not a ranking or citation lever.
 - **Tested.** Both tools run against a healthy and a deliberately broken fixture site on every push to `main` and every pull request, on Node 18, 20 and 22.
 
 ---

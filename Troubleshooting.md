@@ -229,6 +229,9 @@ No, and it says so in every report. Use the **Triage thin and low-value pages** 
 **Does a high score mean I will rank?**
 No. Both scores measure technical readiness. Backlinks, content quality and competition are out of scope.
 
+**My traffic dropped. Was it a Google update?**
+Rule out a technical cause first: run the audit tool and the smoke test. Then check the date against the update timeline in `docs/09` and Google's Search Status Dashboard. If a core update is still rolling out, don't measure yet: wait until it has finished plus one full week, then compare with the week before it began. Check whether Search and Discover fell together or only one: Discover has had its own core updates since February 2026. The **Diagnose a traffic drop** prompt walks through it step by step. See [Knowledge Base › Google's ranking updates](Knowledge-Base#googles-ranking-updates).
+
 **Should I add `llms.txt`?**
 It is not an SEO or GEO lever (`docs/09`, `docs/10`). Having one does no harm either: the smoke test treats `/llms.txt` as optional, and the audit tool does not score it. The prompt **Should we add llms.txt?** walks through it.
 
