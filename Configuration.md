@@ -40,7 +40,7 @@ npx github:umutxyp/Seo-Promt-Master --url <origin> [flags]
 | Situation | Output |
 |---|---|
 | Always | A summary line on standard output: `<origin> — SEO Score N/100 · GEO Score N/100 · P1 n P2 n P3 n · N pages, N sitemap URLs, Ns` |
-| Not `--quiet` | Progress lines (`seo-audit 2.1.0 → …`, `sitemap: N URLs`, `auditing N pages…`) on standard error |
+| Not `--quiet` | Progress lines (`seo-audit 2.2.0 → …`, `sitemap: N URLs`, `auditing N pages…`) on standard error |
 | No `--json`, no `--md`, not `--quiet` | The full Markdown report is printed to standard output after the summary |
 | `--json` and/or `--md` | The report is written to those files instead of being printed |
 | Certificate checks off (`--insecure`, or `NODE_TLS_REJECT_UNAUTHORIZED=0` in the environment) | A warning on standard error, also with `--quiet`: `TLS certificates are NOT verified in this run (…) — use it only against a server you control.` |
