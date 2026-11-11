@@ -44,7 +44,7 @@ All flags and defaults are in [Configuration](Configuration#seo-auditmjs-flags).
 
 ## What happens during a run
 
-1. **robots.txt** is fetched and parsed into groups, then resolved for 24 crawlers.
+1. **robots.txt** is fetched and parsed into groups, then resolved for 30 crawlers.
 2. **Host consolidation** is probed: the `http://` version and the `www` or bare twin of your host. This step is skipped for `localhost`, IP addresses and URLs with an explicit port.
 3. **Sitemaps** are read: every `Sitemap:` line in robots.txt, or `/sitemap.xml` if there is none. Sitemap indexes are followed and `.xml.gz` files are unpacked, up to 25 files. Only URLs on the same origin are kept.
 4. **Sampling:** up to `--max` pages in total. The homepage comes first, then pages taken *across* the sitemap with a fixed stride rather than from its head. The first N entries of a catalogue are usually one template and would hide every other.
@@ -75,9 +75,9 @@ The report then shows, for each crawler, whether it may fetch your homepage and 
 
 The exact robots.txt token for every crawler is printed in the report's matrix.
 
-A site counts as having an **AI-crawler policy** when robots.txt has an explicit group for at least one AI crawler, or a `Content-Signal:` line. Without either, you get a P3 under GEO.
+A site counts as having an **AI-crawler policy** when robots.txt has an explicit group for at least one AI crawler, a `Content-Signal:` line, or an AIPREF `User-agent: __usage_ai-training` group. Without either, you get a P3 under GEO.
 
-> **Note:** Bing honours `Crawl-delay` and Google ignores it. A Bingbot `Crawl-delay` of 10 seconds or more is flagged, because 10 s caps Bing at 8,640 URLs a day.
+> **Note:** Bing honours `Crawl-delay` and Google ignores it. A Bingbot `Crawl-delay` of 10 seconds or more is flagged, because 10 s caps Bing at 8,640 URLs a day. Bing also applies a `Crawl-delay` from the `User-agent: *` group when its own group has none, and the tool reads it there too.
 
 ---
 
@@ -89,8 +89,8 @@ Every finding has a severity, a `docs/` rule and a category. **P1** means the pa
 
 | Check | Severity | Rule |
 |---|---|---|
-| robots.txt returns 5xx or no response | P1 | `docs/12` |
-| robots.txt returns another non-200 status | P2 | `docs/12` |
+| robots.txt returns 5xx, 429 or no response | P1 | `docs/12` |
+| robots.txt returns another non-200 status (other 4xx) | P2 | `docs/12` |
 | robots.txt is an HTML page (usually an SPA fallback) | P2 | `docs/12` |
 | robots.txt larger than 500 KiB | P2 | `docs/12` |
 | No `Sitemap:` line in robots.txt | P3 | `docs/06` |

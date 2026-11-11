@@ -81,7 +81,7 @@ If the sitemap has more URLs than were sampled, the score is labelled **provisio
 
 ## 6. The crawler access table
 
-For each of the 24 crawlers: its kind, who uses it, whether it may fetch your homepage, and the robots.txt group that decided it (with any `Crawl-delay`).
+For each of the 30 crawlers: its kind, who uses it, whether it may fetch your homepage, and the robots.txt group that decided it (with any `Crawl-delay`).
 
 - A **search engine** marked blocked is almost always a bug. Bingbot blocked also means DuckDuckGo, Yahoo and Copilot lose the site.
 - An **AI training** crawler marked blocked is a legitimate choice.

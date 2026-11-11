@@ -39,9 +39,9 @@ The tool could not make any request. Check, in this order:
 3. **Timeout:** slow servers may need more than the default 20 seconds: `--timeout 60000`.
 4. **Certificate:** TLS certificates are verified by default, so a server with a self-signed certificate is refused. For your own staging server, run with `NODE_EXTRA_CA_CERTS=staging-cert.pem` (that server's certificate or its CA), which keeps the checks on. `--insecure` turns them off for the whole run; use it only against a server you control. See [Configuration › TLS certificates](Configuration#tls-certificates).
 
-### `robots.txt returned 5xx` (P1)
+### `robots.txt returned 5xx` or `429` (P1)
 
-A 5xx on robots.txt stops Googlebot crawling the whole site for a while, so this is treated as a blocker. Fix the server response for `/robots.txt` first. A 4xx is a P2: crawlers then act as if there were no rules, so every rule you think you have is ignored.
+A 5xx on robots.txt stops Googlebot crawling the whole site for a while, so this is treated as a blocker — and so is a **429**, which Google treats as a server error, not as a missing file. Rate limiting or a WAF answering 429 on `/robots.txt` is the usual cause. Fix the server response for `/robots.txt` first. Any other 4xx is a P2: crawlers then act as if there were no rules, so every rule you think you have is ignored.
 
 ### "N URLs answered this tool with a bot-protection challenge"
 
@@ -232,6 +232,9 @@ No. Both scores measure technical readiness. Backlinks, content quality and comp
 **My traffic dropped. Was it a Google update?**
 Rule out a technical cause first: run the audit tool and the smoke test. Then check the date against the update timeline in `docs/09` and Google's Search Status Dashboard. If a core update is still rolling out, don't measure yet: wait until it has finished plus one full week, then compare with the week before it began. Check whether Search and Discover fell together or only one: Discover has had its own core updates since February 2026. The **Diagnose a traffic drop** prompt walks through it step by step. See [Knowledge Base › Google's ranking updates](Knowledge-Base#googles-ranking-updates).
 
+**My new site has thousands of pages, but most sit in "Discovered – currently not indexed". Should I submit everything?**
+No. Google documents that a sitemap doesn't guarantee crawling and that crawling time spent on URLs it shouldn't crawl holds the rest of the site back; that status means Google postponed the crawl. `docs/06` describes a ramp-up: a seed sitemap of the best few hundred pages, then small batches (for example 5–10 URLs every 1–3 days) that pass the index threshold, paused while the not-indexed counts grow. The schedule is practice, not a Google rule, and the agent asks before setting the caps. See [Knowledge Base › New sites](Knowledge-Base#new-sites-grow-the-sitemap-dont-dump-it).
+
 **Should I add `llms.txt`?**
 It is not an SEO or GEO lever (`docs/09`, `docs/10`). Having one does no harm either: the smoke test treats `/llms.txt` as optional, and the audit tool does not score it. The prompt **Should we add llms.txt?** walks through it.
 
@@ -242,7 +245,7 @@ It works against `http://localhost:3000` or any local address. Host-consolidatio
 Yes, by default. For your own server with a self-signed certificate, use `NODE_EXTRA_CA_CERTS=<cert.pem>`, which keeps verification on. `--insecure` turns it off for the whole run, and the report then says **TLS certificates were not verified**. See [Configuration › TLS certificates](Configuration#tls-certificates).
 
 **Which search engines does it cover?**
-Google, Bing, Yandex, Apple, DuckDuckGo, Baidu, Naver and Seznam in the crawler matrix, plus 16 AI crawlers. `docs/18` covers how the engines differ.
+Google, Bing, Yandex, Apple, DuckDuckGo, Baidu, Naver and Seznam in the crawler matrix, plus 22 AI crawlers. `docs/18` covers how the engines differ.
 
 **Which coding agents does the skill support?**
 Any agent that reads one of the entry files the installer writes: project skills in `.claude/skills/`, `AGENTS.md` (OpenAI Codex CLI, Amp, Jules, Windsurf and others), Cursor rules, `GEMINI.md` and GitHub Copilot instructions.

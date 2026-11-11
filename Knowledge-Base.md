@@ -47,13 +47,19 @@ Each doc uses the same convention:
 Advice that repeats the old version of these is out of date:
 
 - INP replaced FID as a Core Web Vital in March 2024.
-- FAQ rich results are limited to government and health sites; `HowTo` rich results are gone.
+- FAQ rich results are gone for every site (7 May 2026), and so are `HowTo` rich results and the sitelinks search box.
 - `rel=next/prev` has been unused by Google since 2019.
 - Google does not support IndexNow; Bing and Yandex do.
 - Bing still obeys `Crawl-delay`.
-- `llms.txt` is not a ranking or citation lever.
+- `llms.txt` is not a ranking or citation lever; Google says Search ignores it, so keeping one for other services neither harms nor helps.
+- AI Overviews and AI Mode have an opt-out: the Search Console **Search generative AI** setting (include is the default), and Google has its own Generative AI performance report.
+- Ratings aggregated from other websites may never be marked up, even with attribution.
 - The helpful content system has been part of Google's core ranking systems since March 2024; it is no longer a separate system. "Hit by HCU" now means "hit by a core update".
-- Since 30 August 2026, manual actions for **site reputation abuse** no longer affect results for searches in the **European Economic Area**. They still apply everywhere else and still appear in Search Console, so a site with EEA and non-EEA audiences must still treat the policy as in force (`docs/14`).
+- Since 30 August 2026, manual actions under the **site reputation policy** ("site reputation abuse") no longer affect results for searches in the **European Economic Area**. They still apply everywhere else and still appear in Search Console, so a site with EEA and non-EEA audiences must still treat the policy as in force (`docs/14`).
+
+### New sites: grow the sitemap, don't dump it
+
+A new domain — or a large new section on an established one — should not publish its whole inventory at once. `docs/06` gives Google's documented reasons (a sitemap doesn't guarantee crawling; crawl demand follows perceived inventory and popularity; *Discovered – currently not indexed* means a postponed crawl; mass thin pages are scaled content abuse) and a ramp-up that is marked as practice: a seed sitemap of the best few hundred URLs, about 1–2 weeks to be absorbed, then small batches (for example 5–10 URLs every 1–3 days) that pass the index threshold, paused while the not-indexed counts grow. URLs waiting their turn stay unpublished or `noindex`, because leaving them out of the sitemap does not hide them. The agent workflow checks site maturity in Phase 0 and applies this in Phase 4.
 
 ### Google's ranking updates
 

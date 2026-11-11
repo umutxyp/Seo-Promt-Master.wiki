@@ -168,8 +168,8 @@ These values are fixed in `tools/seo-audit.mjs`. They are listed so you know wha
 | Check | Threshold | Severity |
 |---|---|---|
 | robots.txt size | larger than 500 KiB | P2 |
-| robots.txt status | 5xx or no response | P1 |
-| robots.txt status | other non-200 (for example 4xx) | P2 |
+| robots.txt status | 5xx, 429 or no response | P1 |
+| robots.txt status | other non-200 (for example 404) | P2 |
 | Sitemap files read | at most 25 per run (sitemap indexes are followed) | — |
 | URLs in one sitemap file | more than 50,000 | P2 |
 | Identical `lastmod` | more than 20 entries, all with the same date | P3 |
