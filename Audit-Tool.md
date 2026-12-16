@@ -113,6 +113,7 @@ Every finding has a severity, a `docs/` rule and a category. **P1** means the pa
 | Check | Severity | Rule |
 |---|---|---|
 | robots.txt returns 5xx, 429 or no response | P1 | `docs/12` |
+| robots.txt still redirects after 5 hops (Google then treats it as a 404) | P2 | `docs/12` |
 | robots.txt returns another non-200 status (other 4xx) | P2 | `docs/12` |
 | robots.txt is an HTML page (usually an SPA fallback) | P2 | `docs/12` |
 | robots.txt larger than 500 KiB | P2 | `docs/12` |

@@ -119,6 +119,7 @@ The last section lists every page with its status code and title. Pages that ans
 |---|---|
 | `tool` | Tool version |
 | `userAgent` | The user agent the tool sent |
+| `robotsStatus` | The status robots.txt finally answered with (after up to 5 redirects), `0` for no answer |
 | `robotsUnreachable` | `true` when robots.txt answered 5xx, 429 or nothing: Google stops crawling the site in that state, so no crawler access is resolved |
 | `ownUserAgentRefused` | `null`, or how the server refused that user agent: the status code (`403`, `429`…; `200` for a challenge page) or `"a dropped connection"` |
 | `origin` | Audited origin |
@@ -129,7 +130,7 @@ The last section lists every page with its status code and title. Pages that ans
 | `geo` | `total`, `rows[]` (category, max, points, basis, heuristic), `capped` |
 | `contentSignal` | The `Content-Signal:` value from robots.txt, if any |
 | `crawlers[]` | name, kind, engine, `via` (deciding group), `explicit`, `allowedRoot`, `crawlDelay`, `live` (the probe result, or `null`) |
-| `liveProbe` | `browserStatus`, `browserChallenged`; `null` when the probe was skipped |
+| `liveProbe` | `browserStatus`, `browserChallenged`, `results` (each probed crawler's answer, also when robots.txt is not a 200 and the crawler table is empty); `null` when the probe was skipped |
 | `fieldData` | `status` (`ok`, `none`, `skipped`, `unavailable`), `source`, `scope` (`url` or `origin`), `LCP`, `INP`, `CLS` (p75), or a `note` saying why there is no data |
 | `linksChecked` | Internal link targets requested |
 | `medianResponseMs` | Median time to headers over the pages fetched |
