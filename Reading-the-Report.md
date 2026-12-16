@@ -97,7 +97,7 @@ For each of the 30 crawlers: its kind, who uses it, whether robots.txt lets it f
 - An **AI training** crawler marked blocked is a legitimate choice.
 - An **AI search** crawler marked blocked means that product will not cite you. Make each decision on purpose (`docs/10`).
 
-If robots.txt could not be read, every crawler is treated as allowed and the report says so.
+If robots.txt answered with a 4xx, every crawler is treated as allowed and the report says so. If it answered 5xx, 429 or nothing at all, no access is resolved: that is a P1, because Google stops crawling the site.
 
 The live column shows what the server does with a *user agent*, from the machine that ran the tool. It cannot show what the real crawler, coming from its own verified IPs, receives: a WAF that refuses a spoofed Googlebot is doing its job. Confirm a ⛔ for a search engine with its URL inspection tool. See [Audit Tool › The live crawler probe](Audit-Tool#the-live-crawler-probe).
 
@@ -119,6 +119,7 @@ The last section lists every page with its status code and title. Pages that ans
 |---|---|
 | `tool` | Tool version |
 | `userAgent` | The user agent the tool sent |
+| `robotsUnreachable` | `true` when robots.txt answered 5xx, 429 or nothing: Google stops crawling the site in that state, so no crawler access is resolved |
 | `ownUserAgentRefused` | `null`, or how the server refused that user agent: the status code (`403`, `429`…; `200` for a challenge page) or `"a dropped connection"` |
 | `origin` | Audited origin |
 | `generatedAt`, `durationMs` | When it ran and how long it took |
