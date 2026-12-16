@@ -18,6 +18,8 @@ https://example.com — SEO Score 99/100 · GEO Score 100/100  ·  P1 0  P2 0  P
 
 Origin, both scores, the number of open findings per severity, pages fetched, URLs found in the sitemap, and run time. It is always printed, even with `--quiet`.
 
+> **Note:** If the server refused the tool's own user agent (401, 403, 429, a challenge or a dropped connection), the Markdown report opens with **The server refused this tool's user agent**, and the JSON report has `ownUserAgentRefused`. The scores are then not meaningful, because the refused pages were not audited. The tool does not disguise itself to get past the block; on your own site, allow it in the WAF or pass `--user-agent`.
+
 > **Note:** If TLS certificates were not verified in the run (`--insecure`, or `NODE_TLS_REJECT_UNAUTHORIZED=0` in the environment), the Markdown report's header line ends with **TLS certificates were not verified** and the JSON report has `"tlsVerified": false`. The summary line does not show it; the warning for it goes to standard error. See [Configuration › TLS certificates](Configuration#tls-certificates).
 
 ## 2. Severities
@@ -56,7 +58,15 @@ The report breaks the lost points down by `docs/11` category, so you can see wha
 | Headings, semantics & links | `<h1>`, heading levels, crawlable internal links |
 | Images | `alt`, dimensions, lazy-loading of the first image |
 
-> **Note:** Core Web Vitals are not part of this number. They come from CrUX field data, not from fetching a page (`docs/05`).
+> **Note:** Core Web Vitals are not part of this number. They come from CrUX field data, not from fetching a page (`docs/05`), and are reported in their own section right below the score.
+
+### Real-user Core Web Vitals
+
+Below the score, the report shows the 75th-percentile LCP, INP and CLS of real Chrome users (phone), for the homepage or, when it has too little traffic, the whole origin. The data comes from the CrUX API when `CRUX_API_KEY` is set, and otherwise from PageSpeed Insights without a key, whose shared quota is often used up. A poor metric is a P2 finding and a needs-improvement one a P3, using the thresholds in `docs/05` (LCP 2.5 s / 4 s, INP 200 ms / 500 ms, CLS 0.1 / 0.25). These findings never change the SEO Score.
+
+When there is no data, the section says why: not enough Chrome users, a local or private origin (never sent to Google), the quota, or `--no-field-data`.
+
+The same block gives the median server response time (time to headers) over the pages fetched, as context for crawl capacity (`docs/12`), and how many internal link targets were checked.
 
 ## 4. The GEO Score
 
@@ -81,13 +91,15 @@ If the sitemap has more URLs than were sampled, the score is labelled **provisio
 
 ## 6. The crawler access table
 
-For each of the 30 crawlers: its kind, who uses it, whether it may fetch your homepage, and the robots.txt group that decided it (with any `Crawl-delay`).
+For each of the 30 crawlers: its kind, who uses it, whether robots.txt lets it fetch your homepage, the robots.txt group that decided it (with any `Crawl-delay`), and, for the 16 probed ones, what the server actually answered when the homepage was requested with that crawler's user agent (**Live UA probe**, for example `✅ 200` or `⛔ 403`).
 
 - A **search engine** marked blocked is almost always a bug. Bingbot blocked also means DuckDuckGo, Yahoo and Copilot lose the site.
 - An **AI training** crawler marked blocked is a legitimate choice.
 - An **AI search** crawler marked blocked means that product will not cite you. Make each decision on purpose (`docs/10`).
 
 If robots.txt could not be read, every crawler is treated as allowed and the report says so.
+
+The live column shows what the server does with a *user agent*, from the machine that ran the tool. It cannot show what the real crawler, coming from its own verified IPs, receives: a WAF that refuses a spoofed Googlebot is doing its job. Confirm a ⛔ for a search engine with its URL inspection tool. See [Audit Tool › The live crawler probe](Audit-Tool#the-live-crawler-probe).
 
 ## 7. Findings
 
@@ -106,6 +118,8 @@ The last section lists every page with its status code and title. Pages that ans
 | Field | Contents |
 |---|---|
 | `tool` | Tool version |
+| `userAgent` | The user agent the tool sent |
+| `ownUserAgentRefused` | `null`, or how the server refused that user agent: the status code (`403`, `429`…; `200` for a challenge page) or `"a dropped connection"` |
 | `origin` | Audited origin |
 | `generatedAt`, `durationMs` | When it ran and how long it took |
 | `tlsVerified` | `true` when TLS certificates were verified; `false` when the run had checks off (`--insecure`, or `NODE_TLS_REJECT_UNAUTHORIZED=0` in the environment) |
@@ -113,7 +127,11 @@ The last section lists every page with its status code and title. Pages that ans
 | `score` | `total`, `pagesScored`, `pagesCappedByP1`, `sitePenalty`, `breakdown[]` (category, P1, P2, P3, pointsLost) |
 | `geo` | `total`, `rows[]` (category, max, points, basis, heuristic), `capped` |
 | `contentSignal` | The `Content-Signal:` value from robots.txt, if any |
-| `crawlers[]` | name, kind, engine, `via` (deciding group), `explicit`, `allowedRoot`, `crawlDelay` |
+| `crawlers[]` | name, kind, engine, `via` (deciding group), `explicit`, `allowedRoot`, `crawlDelay`, `live` (the probe result, or `null`) |
+| `liveProbe` | `browserStatus`, `browserChallenged`; `null` when the probe was skipped |
+| `fieldData` | `status` (`ok`, `none`, `skipped`, `unavailable`), `source`, `scope` (`url` or `origin`), `LCP`, `INP`, `CLS` (p75), or a `note` saying why there is no data |
+| `linksChecked` | Internal link targets requested |
+| `medianResponseMs` | Median time to headers over the pages fetched |
 | `findings[]` | `severity`, `doc`, `category`, `where`, `message`, `evidence` |
 | `pages[]` | `path`, `status`, `challenged`, `title`, `canonical`, `words` |
 

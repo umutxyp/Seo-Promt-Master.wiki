@@ -19,17 +19,19 @@ It does that with five parts that live in one repository:
 | **Prompt library** | 47 copy-paste prompts in 8 categories, also shipped as a CSV | [Prompt Library](Prompt-Library) |
 | **Knowledge base** | `docs/01` to `docs/18`: cited rules from Google Search Central, web.dev and the other engines' own documentation | [Knowledge Base](Knowledge-Base) |
 
-No account, no API key and no dependencies. The audit tool only needs **Node.js 18 or newer**.
+No account, no API key and no dependencies. The audit tool only needs **Node.js 18 or newer**. (An optional `CRUX_API_KEY` of your own makes the real-user Core Web Vitals lookup reliable.)
 
 ---
 
 ## Why it is worth your time
 
-- **It runs, it does not only advise.** Reading code tells you what a project *intends*; only a request tells you what the server *returns*. The audit tool finds problems that source review cannot: soft 404s per template, one-way hreflang sets, canonicals that point at redirects or `noindex` pages, a `noindex` sent in the `X-Robots-Tag` header, and metadata that a framework streams after `</head>`.
+- **It runs, it does not only advise.** Reading code tells you what a project *intends*; only a request tells you what the server *returns*. The audit tool finds problems that source review cannot: soft 404s per template, one-way hreflang sets, canonicals that point at redirects or `noindex` pages, a `noindex` sent in the `X-Robots-Tag` header, metadata that a framework streams after `</head>`, broken and redirecting internal links, and redirect chains.
+- **It asks the server as each crawler.** robots.txt says what a crawler *may* fetch; the live probe requests the homepage as Googlebot, Bingbot, GPTBot, ClaudeBot, PerplexityBot and 11 more, and shows what each one is actually *served*: a CDN's AI-bot block, a WAF refusal, a `noindex` or a thinner page served only to crawlers.
 - **Not Google-only.** robots.txt is resolved per RFC 9309 for **30 crawlers**: Googlebot, Bingbot, YandexBot, Applebot, DuckDuckBot, Baiduspider, Yeti (Naver), SeznamBot and 22 AI crawlers split into training, AI search and user-triggered. Blocking Bingbot by accident is a P1, because Bing also feeds DuckDuckGo, Yahoo and Copilot.
 - **Scores with their working shown.** Every finding has a severity (P1, P2, P3), a category and a `docs/` rule. The report shows *where the points went*, not just a number.
-- **Honest about its limits.** It does not measure content quality, backlinks or real-user Core Web Vitals, and it says so in every report. A high score means the technical foundation is sound, not that a site will rank.
-- **Current and cited.** The knowledge base was re-checked claim by claim against the engines' own documentation in November 2026, its Google ranking-update timeline runs through the November 2026 core update, and it is explicit about what changed: INP replaced FID, FAQ rich results are gone (May 2026), `HowTo` rich results are gone, `rel=next/prev` is unused by Google, and `llms.txt` is not a ranking or citation lever.
+- **Real-user Core Web Vitals, without setup.** LCP, INP and CLS at the 75th percentile come from CrUX, reported beside the score rather than inside it.
+- **Honest about its limits.** It does not measure content quality or backlinks, it cannot see what crawlers receive from their own verified IPs, and it says so in every report. When a site refuses the tool, it reports that rather than disguising itself. A high score means the technical foundation is sound, not that a site will rank.
+- **Current and cited.** The knowledge base was re-checked claim by claim against the engines' own documentation in December 2026, its Google ranking-update timeline runs through the December 2026 spam update and the pre-announced December 2026 core update, and it is explicit about what changed: INP replaced FID, FAQ rich results are gone (May 2026), `HowTo` rich results are gone, `rel=next/prev` is unused by Google, and `llms.txt` is not a ranking or citation lever.
 - **Tested.** Both tools run against a healthy and a deliberately broken fixture site on every push to `main` and every pull request, on Node 18, 20 and 22.
 
 ---

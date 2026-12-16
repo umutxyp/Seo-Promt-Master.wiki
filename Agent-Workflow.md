@@ -54,7 +54,7 @@ For the same job as a copy-paste prompt, use **Full audit and fix (coding agent)
 | **2 — Audit each page** | `prompts/02-audit-page.md` | Runs the 9-point check on every `public-index` route. | `SEO-AUDIT-PROGRESS.md` |
 | **3 — Prioritize** | `prompts/03-prioritize-fixes.md` | Turns findings into one backlog, infrastructure first. Re-checks a random ~15% of passes, then computes the **baseline** SEO and GEO scores. | Backlog + baseline scores |
 | **4 — Fix & verify** | `prompts/04-apply-and-verify.md` | Works the backlog top-down: change → typecheck → lint → build → re-fetch → tick. Recomputes the scores and shows the before/after delta. | Fixes with evidence, final scores |
-| **5 — Live signals** *(optional)* | `prompts/05-live-signals.md` | With a live public URL **and** a connected MCP SEO data tool, samples the homepage plus up to 5 pages for field Core Web Vitals, a live page scrape and sitemap coverage. Skipped (and said so) otherwise. | A live-signals section |
+| **5 — Live signals** *(optional)* | `prompts/05-live-signals.md` | With a live public URL **and** a connected MCP SEO data tool, samples the homepage plus up to 5 pages for field Core Web Vitals, a live page scrape and sitemap coverage. Skipped (and said so) otherwise. The Phase 0 `seo-audit.mjs` report already carries the site's CrUX p75 values when CrUX has data. | A live-signals section |
 
 ### Route buckets (Phase 1)
 

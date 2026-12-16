@@ -56,7 +56,7 @@ Check that it works:
 npx github:umutxyp/Seo-Promt-Master --version
 ```
 
-This prints the version (currently `2.2.0`). Every flag is listed in [Configuration](Configuration).
+This prints the version (for example `2.4.0`; the [releases page](https://github.com/umutxyp/Seo-Promt-Master/releases) has the latest). Every flag is listed in [Configuration](Configuration).
 
 > **Note:** `package.json` registers two command names for the same file, `seo-audit` and `seo-prompt-master`. Both run `tools/seo-audit.mjs`.
 

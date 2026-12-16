@@ -52,7 +52,10 @@ Advice that repeats the old version of these is out of date:
 - Google does not support IndexNow; Bing and Yandex do.
 - Bing still obeys `Crawl-delay`.
 - `llms.txt` is not a ranking or citation lever; Google says Search ignores it, so keeping one for other services neither harms nor helps.
-- AI Overviews and AI Mode have an opt-out: the Search Console **Search generative AI** setting (include is the default), and Google has its own Generative AI performance report.
+- AI Overviews and AI Mode have an opt-out: the Search Console **Search generative AI** setting (include is the default). `Google-Extended` does not control them: it covers training and grounding for Gemini apps outside Search. Google's Generative AI performance report shows impressions and, since 1 Dec 2026, clicks and CTR too.
+- Bing is replacing `noarchive`/`nocache` as its AI controls with `ai-training:disallow` and `ai-grounding:disallow` (read from 1 Feb 2027); after 1 Mar 2027 the old values no longer count as AI preferences (`docs/18`).
+- A robots.txt that answers 5xx or 429 with no cached copy **stops** Google crawling the site; network errors get no cached fallback at all (Google corrected its table on 2 Dec 2026, `docs/12`).
+- Google does not read a sitemap index inside another sitemap index, and a `<lastmod>` with a time needs a time zone (`docs/06`).
 - Ratings aggregated from other websites may never be marked up, even with attribution.
 - The helpful content system has been part of Google's core ranking systems since March 2024; it is no longer a separate system. "Hit by HCU" now means "hit by a core update".
 - Since 30 August 2026, manual actions under the **site reputation policy** ("site reputation abuse") no longer affect results for searches in the **European Economic Area**. They still apply everywhere else and still appear in Search Console, so a site with EEA and non-EEA audiences must still treat the policy as in force (`docs/14`).
@@ -63,7 +66,7 @@ A new domain — or a large new section on an established one — should not pub
 
 ### Google's ranking updates
 
-`docs/09` lists every Google core, spam and Discover update from March 2024 to the **November 2026 core update**, with the rollout durations Google published. Use it to check whether a drop lines up with an update. The authoritative, always-current list is Google's [Search Status Dashboard](https://status.search.google.com/products/rGHU1u87FJnkP6W2GwMi/history): check dates there rather than from memory.
+`docs/09` lists every Google core, spam and Discover update from March 2024 to the **December 2026 updates**, with the rollout durations Google published. Use it to check whether a drop lines up with an update. The authoritative, always-current list is Google's [Search Status Dashboard](https://status.search.google.com/products/rGHU1u87FJnkP6W2GwMi/history): check dates there rather than from memory.
 
 | Update | Started | Rollout |
 |---|---|---|
@@ -84,7 +87,11 @@ A new domain — or a large new section on an established one — should not pub
 | June 2026 spam | 24 Jun 2026 | ~2 days |
 | August 2026 spam | 18 Aug 2026 | ~2.5 days |
 | September 2026 spam | 24 Sep 2026 | ~13.7 days |
-| **November 2026 core** | 10 Nov 2026 | Rolling out; Google says it "may take up to 2 weeks" |
+| November 2026 core | 10 Nov 2026 | ~13 days 20 hours (complete 24 Nov 2026) |
+| December 2026 spam | 8 Dec 2026 | ~1 day 4 hours |
+| **December 2026 core** | Pre-announced 24 Nov 2026 for December | Not released as of 16 Dec 2026: check the dashboard |
+
+Google now pre-announces significant ranking updates on the Search Status Dashboard; the December 2026 core update was the first core update announced ahead of its release.
 
 What the knowledge base says about them:
 
@@ -92,6 +99,7 @@ What the knowledge base says about them:
 - **Not every core update is announced.** Google also runs smaller core updates without announcing them, so improvements can register between named updates. Recovery often shows at the next core update (months), but it does not have to wait for it (`docs/09`, `docs/14`).
 - **Spam updates do not name their targets.** Google announces them as normal spam updates and does not say which policies each one targets; press readings of what an update did or did not hit are interpretation, not Google statements (`docs/14`).
 - **Measuring an update:** wait until the rollout is **complete**, then at least **one more full week**, and compare that week with **the week before the rollout began**, not with the rollout period. If the week after falls on a seasonal peak or trough (Black Friday, holidays, a sale), a week-over-week comparison measures the season, not the update: compare year-over-year for the same weeks, or against a control set of pages. Look at which pages and query types moved, not just the site total.
+- **The November 2026 core update is the textbook case for the seasonal caveat.** It completed on 24 Nov 2026, so the first clean week contains Thanksgiving and Black Friday, and the December core update was due soon after. Compare year-over-year or against a control set (`docs/09`).
 - **Discover has its own core updates.** The first started on 5 February 2026 (English-language users in the US first). Google's stated goals: more locally relevant content, less sensational content and clickbait, more in-depth, original and timely content from sites with expertise. Discover and Search move independently: a Discover drop with stable Search rankings is diagnosed in the Discover performance report, not the Search one. `verticals/12` (news and media publishers) covers what this means for headlines and lead images.
 
 To diagnose a drop step by step, `docs/15` has the traffic-drop decision tree, and the **Diagnose a traffic drop** prompt in the [Prompt Library](Prompt-Library#07--monitoring--diagnosis) walks an assistant through it.

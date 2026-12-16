@@ -20,7 +20,7 @@ Real problems you may hit with the audit tool, the smoke test, the installer and
 
 ### `--max must be a positive number` (exit code 2)
 
-The same message exists for `--concurrency` and `--timeout`. Each must be a number of 1 or more. A flag with no value after it also triggers this.
+The same message exists for `--concurrency` and `--timeout`. Each must be a number of 1 or more. A flag with no value after it also triggers this. `--links` is the exception: `--links must be 0 or a positive number`, because `0` turns the link check off.
 
 ### `--fail-on must be P1, P2 or never` (exit code 2)
 
@@ -41,7 +41,7 @@ The tool could not make any request. Check, in this order:
 
 ### `robots.txt returned 5xx` or `429` (P1)
 
-A 5xx on robots.txt stops Googlebot crawling the whole site for a while, so this is treated as a blocker — and so is a **429**, which Google treats as a server error, not as a missing file. Rate limiting or a WAF answering 429 on `/robots.txt` is the usual cause. Fix the server response for `/robots.txt` first. Any other 4xx is a P2: crawlers then act as if there were no rules, so every rule you think you have is ignored.
+A 5xx on robots.txt stops Googlebot crawling the whole site for a while, so this is treated as a blocker — and so is a **429**, which Google treats as a server error, not as a missing file. Rate limiting or a WAF answering 429 on `/robots.txt` is the usual cause. Fix the server response for `/robots.txt` first. Google uses a cached copy for a while if it has one; with none, it stops crawling. Any other 4xx is a P2: crawlers then act as if there were no rules, so every rule you think you have is ignored.
 
 ### "N URLs answered this tool with a bot-protection challenge"
 
@@ -51,7 +51,27 @@ Cloudflare, Akamai, Imperva or a similar service challenged the tool's request. 
 2. Run **URL Inspection** on one of the listed URLs.
 3. Make sure verified bots are allowed in your WAF.
 
-You can also run the tool from your own network, or pass `--user-agent "…"`. A challenge served to a *verified* search crawler would be a real P1.
+You can also run the tool from your own network, or, on your own site, pass `--user-agent "…"` with an identity your WAF allows. A challenge served to a *verified* search crawler would be a real P1.
+
+### "The server refused this tool's user agent"
+
+The homepage answered the tool's own user agent with 401, 403, 429, a challenge or a dropped connection, so the refused pages were not audited and the scores are not meaningful. The tool reports this instead of disguising itself. If it is your site, allow the tool in the WAF for the audit, or re-run with `--user-agent` set to an identity your own rules accept. If it is someone else's site, respect the refusal.
+
+### The live probe shows ⛔ for Googlebot or Bingbot
+
+The server refused a request that *claimed* to be that crawler, from your machine. Many WAFs refuse spoofed search-crawler user agents from unverified IPs, which is correct behaviour. Check what the real crawler gets: **URL Inspection → Test live URL** in Search Console, Bing Webmaster Tools' URL Inspection, and the crawl stats for 403/503 spikes. If those show refusals too, allow verified bots in the WAF. `--no-live-bots` skips the probe.
+
+### "AI crawler refused although robots.txt allows it"
+
+robots.txt says yes, but the server says no: typically a CDN's "block AI bots" switch or a WAF rule. Decide which one is your policy (`docs/10`) and make the other agree. A `402` means pay-per-crawl is on, which is a choice, not an error.
+
+### Core Web Vitals: "PageSpeed Insights' shared keyless quota is spent"
+
+Without a key the tool asks PageSpeed Insights, whose quota is shared by everyone calling it without a key. Create a free Google API key with the **Chrome UX Report API** enabled and run with `CRUX_API_KEY=… node tools/seo-audit.mjs …`. Keep the key in your environment or CI secrets, never in the repository. "Not enough Chrome users for CrUX data" means CrUX itself has no data for the site; use lab tools instead (`docs/05`).
+
+### "Links to internal URLs that answer with an error"
+
+Internal links whose target answers 404, 410 or 5xx (401, 403 and 429 are not counted, because they usually mean the tool was refused, not that the page is gone). Fix or remove the links. Only up to `--links` targets (default 50, most-linked first) are checked, so raise it for wider coverage.
 
 ### "No sitemap URLs found"
 
@@ -133,6 +153,14 @@ That template is a soft 404. See the soft-404 entry above. Make sure `SEO_SMOKE_
 
 A group for `*`, `googlebot`, `bingbot` or `msnbot` contains `Disallow: /`. Often a staging robots.txt that shipped. Blocking only AI crawlers such as `GPTBot` does **not** trigger this.
 
+### `WARN Googlebot user agent → 403` (or Bingbot)
+
+Only a warning: a WAF that refuses a spoofed crawler from your deploy machine is doing its job. Confirm with the engine's URL inspection tool that the real crawler gets `200`.
+
+### `FAIL Googlebot user agent is served noindex`
+
+Something serves `noindex` to that crawler and not to browsers: bot middleware, a dynamic-rendering branch, an edge rule. This is always a bug; find the code path that sniffs the user agent.
+
 ### It does not run on Windows
 
 `seo-smoke.sh` needs Bash, `curl` and `awk`. Run it from Git Bash or WSL.
@@ -206,6 +234,10 @@ A Markdown file (or `seo-audit.mjs`) cites a `docs/NN` number that does not exis
 
 A `.yml` or `.yaml` file in `.github/workflows/` has no top-level `permissions:` block. Add one that grants only what the job needs; the test workflow uses `contents: read`.
 
+### `prompts.csv is out of date` fails in CI
+
+`prompt-library/prompts.csv` is generated from the `prompt-library/NN-*.md` files. After editing a prompt, run `npm run prompts:csv` and commit the CSV with it.
+
 ### `TLS certificates are verified unless --insecure is given` is skipped
 
 The test makes a throwaway self-signed certificate with `openssl` on each run and is skipped with "openssl not available" when `openssl` is not installed or cannot make that certificate. Install a current `openssl` to run the test; the other tests do not need it.
@@ -215,7 +247,7 @@ The test makes a throwaway self-signed certificate with `openssl` on each run an
 ## FAQ
 
 **Does it need an account or an API key?**
-No. The tools have zero dependencies. They request the site you audit and the URLs it points to (its sitemaps, canonical targets, and the `http://` and `www` variants of the host). Running through `npx` also downloads the repository from GitHub.
+No. The tools have zero dependencies. They request the site you audit and the URLs it points to (its sitemaps, canonical targets, internal links, and the `http://` and `www` variants of the host), and ask Google's PageSpeed Insights for the site's public CrUX data (skipped for local addresses; `--no-field-data` turns it off). An optional `CRUX_API_KEY` of your own makes that lookup reliable. Running through `npx` also downloads the repository from GitHub.
 
 **Does the audit tool change my site?**
 No. It only sends requests and writes the report files you ask for (`--md`, `--json`). Code changes happen only in Path B, when your coding agent edits your project.

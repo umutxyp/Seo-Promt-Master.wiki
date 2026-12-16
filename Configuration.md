@@ -1,6 +1,6 @@
 # Configuration
 
-SEO Prompt Master has no config file. Everything is set with command-line flags, one environment variable and a positional argument. This page lists all of them, with defaults taken from the code.
+SEO Prompt Master has no config file. Everything is set with command-line flags, a few optional environment variables and a positional argument. This page lists all of them, with defaults taken from the code.
 
 - [seo-audit.mjs flags](#seo-auditmjs-flags)
 - [seo-smoke.sh settings](#seo-smokesh-settings)
@@ -28,8 +28,11 @@ npx github:umutxyp/Seo-Promt-Master --url <origin> [flags]
 | `--json <file>` | *(none)* | Write the machine-readable report to this file. |
 | `--md <file>` | *(none)* | Write the human-readable Markdown report to this file. |
 | `--404-paths "<a b>"` | *(none)* | Extra template roots to probe for soft 404s, separated by spaces or commas, e.g. `"/blog /products"`. A missing leading `/` is added for you. |
+| `--links <n>` | `50` | How many internal link targets (the most-linked first) are requested to find broken links and redirects. `0` turns the check off. |
+| `--no-live-bots` | off | Skip the live crawler probe: requesting the homepage with 16 crawler user agents and a browser's. See [Audit Tool › The live crawler probe](Audit-Tool#the-live-crawler-probe). |
+| `--no-field-data` | off | Skip the real-user Core Web Vitals lookup in CrUX. |
 | `--fail-on <level>` | `P1` | When to exit with code `1`: `P1` (any P1 open), `P2` (any P1 or P2 open) or `never`. Case does not matter. |
-| `--user-agent <ua>` | `Mozilla/5.0 (compatible; seo-audit/<version>; +https://github.com/umutxyp/Seo-Promt-Master)` | Override the User-Agent sent with every request. |
+| `--user-agent <ua>` | `Mozilla/5.0 (compatible; seo-audit/<version>; +https://github.com/umutxyp/Seo-Promt-Master)` | Override the User-Agent sent with every request. Meant for your own site, for example to match a WAF allow rule. The tool never changes its user agent by itself: when a server refuses it, the report says so instead. |
 | `--insecure` | off | Skip TLS certificate checks for the whole run. Only for your own staging or local server with a self-signed certificate; prefer `NODE_EXTRA_CA_CERTS`, which keeps the checks on. See [TLS certificates](#tls-certificates). |
 | `--quiet` | off | Print only the one-line summary. Progress lines and the full Markdown printout are suppressed. |
 | `--version` | — | Print the version (read from the `VERSION` file, or `dev` if it is missing) and exit. |
@@ -40,7 +43,7 @@ npx github:umutxyp/Seo-Promt-Master --url <origin> [flags]
 | Situation | Output |
 |---|---|
 | Always | A summary line on standard output: `<origin> — SEO Score N/100 · GEO Score N/100 · P1 n P2 n P3 n · N pages, N sitemap URLs, Ns` |
-| Not `--quiet` | Progress lines (`seo-audit 2.2.0 → …`, `sitemap: N URLs`, `auditing N pages…`) on standard error |
+| Not `--quiet` | Progress lines (`seo-audit <version> → …`, `sitemap: N URLs`, `auditing N pages…`) on standard error |
 | No `--json`, no `--md`, not `--quiet` | The full Markdown report is printed to standard output after the summary |
 | `--json` and/or `--md` | The report is written to those files instead of being printed |
 | Certificate checks off (`--insecure`, or `NODE_TLS_REJECT_UNAUTHORIZED=0` in the environment) | A warning on standard error, also with `--quiet`: `TLS certificates are NOT verified in this run (…) — use it only against a server you control.` |
@@ -51,7 +54,26 @@ npx github:umutxyp/Seo-Promt-Master --url <origin> [flags]
 |---|---|
 | `0` | No open finding at or above `--fail-on` (always `0` with `--fail-on never`) |
 | `1` | At least one finding at or above `--fail-on` is open. Also returned when `--url` is missing (the help text is printed). |
-| `2` | Invalid input: `--max`, `--concurrency` or `--timeout` is not a positive number, `--fail-on` is not `P1`, `P2` or `never`, or `--url` is not a URL |
+| `2` | Invalid input: `--max`, `--concurrency` or `--timeout` is not a positive number, `--links` is not `0` or a positive number, `--fail-on` is not `P1`, `P2` or `never`, or `--url` is not a URL |
+
+### Environment variables you can set
+
+All optional. The audit runs fully without any of them.
+
+| Variable | Effect |
+|---|---|
+| `CRUX_API_KEY` | Your own Google API key with the Chrome UX Report API enabled. Real-user Core Web Vitals then come straight from the CrUX API, on your own quota. Without it, the tool asks PageSpeed Insights without a key, whose shared quota is often used up (the report then says so). |
+| `PSI_API_KEY` | A PageSpeed Insights API key, used when `CRUX_API_KEY` is not set. |
+| `NODE_EXTRA_CA_CERTS` | Extra trusted certificates for a staging server. See [TLS certificates](#tls-certificates). |
+
+Keys are read from the environment only. They are never written to the reports, and the public repository contains none.
+
+### Requests the tool sends
+
+| Header | Value |
+|---|---|
+| `User-Agent` | `Mozilla/5.0 (compatible; seo-audit/<version>; +https://github.com/umutxyp/Seo-Promt-Master)`, or `--user-agent`. The live probe alone uses crawler and browser user agents, and only for the homepage. |
+| `Accept` | `text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8`, the way Googlebot asks |
 
 ### Environment variable set by the tool
 
@@ -89,7 +111,7 @@ Fixed values inside the script (edit the script to change them):
 | Value | Setting |
 |---|---|
 | Request timeout | 15 seconds per `curl` call (`-m 15`) |
-| User-Agent | `seo-smoke` |
+| User-Agent | `seo-smoke`, except in the *crawler user agents* section, which sends Googlebot's and Bingbot's |
 | Optional files checked | `/feed.xml`, `/llms.txt` (fail only if they return something other than `200` or `404`) |
 
 Exit code: `0` when all checks pass, `1` on any failure. See [Smoke Test](Smoke-Test) for the full list of checks.

@@ -4,6 +4,7 @@
 
 - a staging `noindex` that shipped to production,
 - a robots.txt that came back empty or blocking,
+- a WAF rule or bot middleware that serves Googlebot or Bingbot something a browser never sees,
 - a canonical or JSON-LD block that stopped rendering,
 - a template that started answering `200` for URLs that do not exist.
 
@@ -49,19 +50,22 @@ It exits `0` when everything passes and `1` on any failure, so a deploy script c
 | | Homepage `X-Robots-Tag` header | The header contains `noindex` or `none` |
 | | robots.txt site-wide block | `Disallow: /` appears in a group for `*`, `googlebot`, `bingbot` or `msnbot` |
 | | robots.txt sitemap | No `Sitemap:` line |
+| **crawler user agents** | Homepage requested as Googlebot, then as Bingbot | **Fails** when that user agent is served `noindex` (the `robots` meta or its own, and an `X-Robots-Tag` that is unscoped or scoped to it). Only **warns** (`WARN`) when the status is not `200` |
 | **metadata** | Homepage canonical | No `rel="canonical"` in the HTML |
 | | Homepage JSON-LD | No `application/ld+json` in the HTML |
 | **404 handling** | Each root in `SEO_SMOKE_404_PATHS` | `<root>/seo-smoke-nonexistent-<pid>` does not return `404` |
 | **optional** | `/feed.xml`, `/llms.txt` | Only if they return something other than `200` or `404` (a `404` prints `--   … not present`) |
 
-Every request uses a 15-second timeout and the User-Agent `seo-smoke`.
+Every request uses a 15-second timeout and the User-Agent `seo-smoke`, except the *crawler user agents* checks, which send Googlebot's and Bingbot's.
+
+> **Note:** a refused crawler user agent is only a warning on purpose. A WAF that refuses a *spoofed* Googlebot coming from your deploy machine is doing its job; the real one comes from Google's verified IPs. Confirm with the engine's URL inspection tool (`docs/12`). A `noindex` served only to a crawler, on the other hand, is always a bug.
 
 ### Sample output
 
 This is real output from the repository's broken test fixture, run with `SEO_SMOKE_404_PATHS="/ /a"`:
 
 ```text
-seo-smoke → http://127.0.0.1:49620
+seo-smoke → http://127.0.0.1:62839
 infrastructure
   ok   /robots.txt → 200
   ok   /sitemap.xml → 200
@@ -71,12 +75,15 @@ indexability
   ok   no X-Robots-Tag noindex on homepage
   FAIL robots.txt blocks search crawlers site-wide with 'Disallow: /'
   ok   robots.txt advertises a sitemap
+crawler user agents
+  ok   Googlebot user agent → 200, indexable
+  ok   Bingbot user agent → 200, indexable
 metadata
   ok   homepage has a canonical
   FAIL homepage JSON-LD missing
 404 handling
-  ok   /seo-smoke-nonexistent-59572 → 404
-  FAIL /a/seo-smoke-nonexistent-59572 → 200 (expected 404)
+  ok   /seo-smoke-nonexistent-19231 → 404
+  FAIL /a/seo-smoke-nonexistent-19231 → 200 (expected 404)
 optional
   --   /feed.xml not present
   --   /llms.txt not present
@@ -93,7 +100,7 @@ When everything passes, the last line is `seo-smoke: all checks passed`.
 These look like bugs and are not:
 
 - **No `set -o pipefail`.** `grep -q` exits on its first match, which closes the pipe and makes `curl` return 23. With `pipefail`, every successful match would count as a failure.
-- **`Disallow: /` only fails for search-crawler groups.** Blocking `GPTBot` or `Google-Extended` outright is a deliberate AI-training policy (`docs/10`). Flagging it would teach people to ignore the script.
+- **`Disallow: /` only fails for search-crawler groups.** Blocking `GPTBot` or `Google-Extended` outright is a deliberate AI policy (`docs/10`). Flagging it would teach people to ignore the script.
 
 ## Limits to know
 
