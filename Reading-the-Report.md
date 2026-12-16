@@ -119,6 +119,7 @@ The last section lists every page with its status code and title. Pages that ans
 |---|---|
 | `tool` | Tool version |
 | `userAgent` | The user agent the tool sent |
+| `rateLimit` | `responses429`, `recoveredByRetry`, `stillLimited`, `robotsTxtLimited`, `delayMs` (`requested`, `final`): what the run saw of the server's rate limiting |
 | `robotsStatus` | The status robots.txt finally answered with (after up to 5 redirects), `0` for no answer |
 | `robotsUnreachable` | `true` when robots.txt answered 5xx, 429 or nothing: Google stops crawling the site in that state, so no crawler access is resolved |
 | `ownUserAgentRefused` | `null`, or how the server refused that user agent: the status code (`403`, `429`…; `200` for a challenge page) or `"a dropped connection"` |

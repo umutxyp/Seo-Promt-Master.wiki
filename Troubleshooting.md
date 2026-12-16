@@ -53,6 +53,14 @@ Cloudflare, Akamai, Imperva or a similar service challenged the tool's request. 
 
 You can also run the tool from your own network, or, on your own site, pass `--user-agent "…"` with an identity your WAF allows. A challenge served to a *verified* search crawler would be a real P1.
 
+### Many pages show 429, or "URLs still answered this tool 429"
+
+The server limits how fast one client may ask. Since 2.5.0 the tool backs off on its own (honouring `Retry-After`) and reports pages that stay limited once, not as one P1 each. For a complete audit, slow it down: `--concurrency 1 --delay 2000` (raise the delay if 429s remain). On your own server you can also allow the auditing machine's IP in the rate limiter for the run. For search, check that verified Googlebot is not rate-limited: URLs that answer 429 for more than 1–2 days may be dropped from the index (`docs/12`).
+
+### Can it audit my origin server directly, past the CDN?
+
+There is no `--resolve` option on purpose: crawlers reach the site through the CDN, so an audit that skips it measures what no crawler sees, and pointing a tool at an origin behind a CDN is how CDN and WAF protection gets bypassed. For your own origin, audit its own hostname, or map the public hostname to the origin's IP in your machine's hosts file for the run.
+
 ### "The server refused this tool's user agent"
 
 The homepage answered the tool's own user agent with 401, 403, 429, a challenge or a dropped connection, so the refused pages were not audited and the scores are not meaningful. The tool reports this instead of disguising itself. If it is your site, allow the tool in the WAF for the audit, or re-run with `--user-agent` set to an identity your own rules accept. If it is someone else's site, respect the refusal.

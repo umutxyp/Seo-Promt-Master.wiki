@@ -23,7 +23,8 @@ npx github:umutxyp/Seo-Promt-Master --url <origin> [flags]
 |---|---|---|
 | `--url <origin>` | *(required)* | The site to audit. If you leave out the scheme, `https://` is assumed. Only the **origin** is used: `https://example.com/blog` audits `https://example.com`. |
 | `--max <n>` | `40` | Maximum number of pages fetched, including the homepage. Must be a positive number. |
-| `--concurrency <n>` | `4` | Number of requests in parallel. Must be a positive number. |
+| `--concurrency <n>` | `4` | Requests in flight at once, across the whole run (page audit, host checks and live probe together). Must be a positive number. |
+| `--delay <ms>` | `0` | Minimum gap between the start of one request and the next. `--concurrency 1 --delay 2000` audits a strict server one request every 2 seconds. See [Rate limits](#rate-limits). |
 | `--timeout <ms>` | `20000` | Timeout for each request, in milliseconds. Must be a positive number. |
 | `--json <file>` | *(none)* | Write the machine-readable report to this file. |
 | `--md <file>` | *(none)* | Write the human-readable Markdown report to this file. |
@@ -54,7 +55,18 @@ npx github:umutxyp/Seo-Promt-Master --url <origin> [flags]
 |---|---|
 | `0` | No open finding at or above `--fail-on` (always `0` with `--fail-on never`) |
 | `1` | At least one finding at or above `--fail-on` is open. Also returned when `--url` is missing (the help text is printed). |
-| `2` | Invalid input: `--max`, `--concurrency` or `--timeout` is not a positive number, `--links` is not `0` or a positive number, `--fail-on` is not `P1`, `P2` or `never`, or `--url` is not a URL |
+| `2` | Invalid input: `--max`, `--concurrency` or `--timeout` is not a positive number, `--links` or `--delay` is not `0` or a positive number, `--fail-on` is not `P1`, `P2` or `never`, or `--url` is not a URL |
+
+### Rate limits
+
+A `429 Too Many Requests` is never taken as the page's answer:
+
+1. The tool waits: the `Retry-After` header if the server sends one (capped at 60 s), otherwise 2 s, 4 s, then 8 s, and retries up to 3 times.
+2. While the server keeps answering 429, the gap between **all** requests widens (1 s, 2 s, 4 s, up to 8 s, never below `--delay`). Ten answers in a row without a 429 halve it again.
+3. After three URLs stay rate-limited, retries stop, so a run cannot drag on; later 429s are recorded as they come.
+4. Pages that stay rate-limited are not scored. The report has one P2 listing them with the `--delay` to re-run with, instead of one P1 per page.
+
+Live-probe requests (crawler user agents) get one retry and never widen the gap, so a WAF rule that rate-limits one bot by name cannot slow the whole audit.
 
 ### Environment variables you can set
 

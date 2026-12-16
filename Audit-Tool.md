@@ -114,6 +114,7 @@ Every finding has a severity, a `docs/` rule and a category. **P1** means the pa
 |---|---|---|
 | robots.txt returns 5xx, 429 or no response | P1 | `docs/12` |
 | robots.txt still redirects after 5 hops (Google then treats it as a 404) | P2 | `docs/12` |
+| URLs that still answer 429 after the tool backed off (not scored; one finding, with the `--delay` to re-run with) | P2 | `docs/12` |
 | robots.txt returns another non-200 status (a 4xx other than 429, a 204…) | P2 | `docs/12` |
 | robots.txt is an HTML page (usually an SPA fallback) | P2 | `docs/12` |
 | robots.txt larger than 500 KiB | P2 | `docs/12` |
